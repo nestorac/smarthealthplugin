@@ -1,0 +1,9 @@
+[project]
+name = "smarthealth-server"
+version = "0.1.0"
+description = "Server for the SmartHealth device knowledge base"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+]
