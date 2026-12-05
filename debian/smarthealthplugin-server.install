@@ -1,2 +1,3 @@
-# Placeholder: server files will be added here when the server is implemented
-# data/devices.json usr/share/smarthealthplugin-server/
+server/app.py usr/share/smarthealthplugin-server/
+server/requirements.txt usr/share/smarthealthplugin-server/
+data/devices.json usr/share/smarthealthplugin-server/
