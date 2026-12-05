@@ -1,0 +1,19 @@
+Source: smarthealthplugin
+Section: utils
+Priority: optional
+Maintainer: Néstor <nestorac@gmail.com>
+Build-Depends: debhelper-compat (= 13), python3-all, python3-setuptools, python3-pydantic
+Standards-Version: 4.6.2
+Homepage: https://github.com/nestorac/smarthealthplugin
+Rules-Requires-Root: no
+
+Package: smarthealthplugin
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends}, python3-pydantic, smartmontools, policykit-1
+Recommends: python3-gi
+Description: Desktop plugin to monitor SMART health of storage devices
+ A multi-desktop Status Notifier Item plugin that monitors the health
+ of HDD, SSD and NVMe devices using SMART data.
+ .
+ It uses a deterministic analysis engine and can optionally fall back
+ to AI for complex cases (with user permission).
