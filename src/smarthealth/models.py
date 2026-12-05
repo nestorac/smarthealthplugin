@@ -33,6 +33,7 @@ class SmartAttribute(BaseModel):
     worst: Optional[int] = None
     thresh: Optional[int] = None
     raw: Optional[str] = None
+    raw_value: Optional[int] = None  # parsed numeric raw when possible
     when_failed: Optional[str] = None
 
 
@@ -47,9 +48,11 @@ class DeviceHealth(BaseModel):
     overall_passed: Optional[bool] = None
     temperature_c: Optional[int] = None
     power_on_hours: Optional[int] = None
-    percentage_used: Optional[int] = None  # NVMe / wear
-    available_spare: Optional[int] = None  # NVMe
-    critical_warning: Optional[int] = None  # NVMe
+    percentage_used: Optional[int] = None  # NVMe / wear percentage
+    available_spare: Optional[int] = None  # NVMe percentage
+    available_spare_threshold: Optional[int] = None  # NVMe
+    critical_warning: Optional[int] = None  # NVMe (0 = ok)
+    media_errors: Optional[int] = None  # NVMe media and data integrity errors
     attributes: list[SmartAttribute] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
     ai_explanation: Optional[str] = None
