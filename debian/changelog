@@ -1,5 +1,6 @@
 smarthealthplugin (0.1.0-1) unstable; urgency=medium
 
   * Initial release.
+  * Split into client (smarthealthplugin) and server (smarthealthplugin-server) packages.
 
- -- Néstor <nestorac@gmail.com>  Sat, 05 Dec 2026 23:15:00 +0100
+ -- Néstor <nestorac@gmail.com>  Sat, 05 Dec 2026 23:40:00 +0100

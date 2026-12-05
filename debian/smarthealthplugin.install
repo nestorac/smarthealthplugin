@@ -1,0 +1,2 @@
+data/org.smarthealthplugin.smartctl.policy usr/share/polkit-1/actions/
+data/devices.json usr/share/smarthealthplugin/

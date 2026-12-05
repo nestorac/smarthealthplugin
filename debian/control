@@ -11,9 +11,20 @@ Package: smarthealthplugin
 Architecture: all
 Depends: ${python3:Depends}, ${misc:Depends}, python3-pydantic, smartmontools, policykit-1
 Recommends: python3-gi
-Description: Desktop plugin to monitor SMART health of storage devices
+Description: Desktop client to monitor SMART health of storage devices
  A multi-desktop Status Notifier Item plugin that monitors the health
  of HDD, SSD and NVMe devices using SMART data.
  .
- It uses a deterministic analysis engine and can optionally fall back
- to AI for complex cases (with user permission).
+ It uses a deterministic analysis engine and can optionally consult a
+ remote knowledge base or fall back to AI for complex cases
+ (with user permission).
+
+Package: smarthealthplugin-server
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends}, python3-pydantic
+Description: Server for the SmartHealth device knowledge base
+ Server component that stores and serves the device knowledge base
+ used by the smarthealthplugin client.
+ .
+ It can also enrich the database with the help of AI and provide
+ a simple API and downloadable JSON files.
