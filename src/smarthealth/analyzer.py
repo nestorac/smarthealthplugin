@@ -16,6 +16,7 @@ class HealthAnalyzer:
     def analyze(self, health: DeviceHealth) -> DeviceHealth:
         """Apply rules and return updated health with status and notes."""
         notes: list[str] = []
+        status = HealthStatus.GOOD
 
         # Overall health from drive
         if health.overall_passed is False:
@@ -33,18 +34,17 @@ class HealthAnalyzer:
                 return health
             if health.temperature_c >= self.TEMP_WARNING:
                 notes.append(f"Temperature elevated: {health.temperature_c}°C")
+                status = HealthStatus.WARNING
 
         # NVMe specific
         if health.device_type == "nvme":
-            return self._analyze_nvme(health, notes)
+            return self._analyze_nvme(health, notes, status)
 
         # ATA / SATA (HDD or SSD)
-        return self._analyze_ata(health, notes)
+        return self._analyze_ata(health, notes, status)
 
-    def _analyze_nvme(self, health: DeviceHealth, notes: list[str]) -> DeviceHealth:
+    def _analyze_nvme(self, health: DeviceHealth, notes: list[str], status: HealthStatus) -> DeviceHealth:
         """Analyze NVMe SMART log."""
-        status = HealthStatus.GOOD
-
         if health.critical_warning is not None and health.critical_warning != 0:
             notes.append(f"Critical Warning set: {health.critical_warning}")
             status = HealthStatus.CRITICAL
@@ -82,10 +82,8 @@ class HealthAnalyzer:
         health.notes = notes
         return health
 
-    def _analyze_ata(self, health: DeviceHealth, notes: list[str]) -> DeviceHealth:
+    def _analyze_ata(self, health: DeviceHealth, notes: list[str], status: HealthStatus) -> DeviceHealth:
         """Analyze ATA/SATA SMART attributes."""
-        status = HealthStatus.GOOD
-
         for attr in health.attributes:
             # Critical attributes failing now
             if attr.id in self.CRITICAL_ATA_IDS and attr.when_failed == "FAILING_NOW":
