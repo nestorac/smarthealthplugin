@@ -1,3 +1,1 @@
-#PyGObject
 pydantic>=2.0
-pytest
