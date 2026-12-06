@@ -8,6 +8,28 @@ The project is split into two main parts:
 - **Client**: the desktop indicator (tray icon + menu). Runs on the user's machine, collects SMART data and applies local rules.
 - **Server**: maintains and enriches a knowledge base of devices and thresholds, optionally using AI. Provides a simple API and downloadable database files.
 
+## Privacy principles (core requirement)
+
+Privacy is the most important design constraint of this project.
+
+- **Zero network by default.** The client never opens a connection to any server unless the user has explicitly enabled it.
+- **Database download is opt-in.** The knowledge base is only downloaded when the user requests it or enables an “auto-update” option.
+- **SMART data is never sent automatically.** Transmission happens only after an explicit user confirmation, and only when the local analysis (rules + downloaded database) cannot produce a conclusive result.
+- **Strict anonymization.** Before any data leaves the machine the following are removed:
+  - Serial number
+  - WWN / unique device identifiers
+  - Hostname
+  - Any other field that could identify the user or the machine
+- Only the minimal set of fields required for diagnosis is transmitted (model, device type, relevant SMART attributes, temperature, etc.).
+
+### Typical user flow when diagnosis is inconclusive
+
+1. The client analyses the drive with local rules and the knowledge base (if present).
+2. If the result is “unknown” or “inconclusive”, it shows a message such as:  
+   *“I could not determine the health of this drive with the available information. Would you like to send the anonymized SMART parameters to the server for a second opinion?”*
+3. Only if the user clicks “Yes” is a minimal anonymized payload built and sent.
+4. The server response is shown to the user and may optionally be cached locally so the same model is not queried again.
+
 ## Desktop integration (client)
 - Status Notifier Item / AppIndicator for broad compatibility.
 - Icon in the panel/tray.
@@ -49,3 +71,4 @@ Later, if the server becomes a standalone service with its own release cycle, it
 - Implement the client-side knowledge base loader.
 - Define the minimal server API.
 - Add a sample database JSON.
+- Implement the anonymization and explicit-consent flow.

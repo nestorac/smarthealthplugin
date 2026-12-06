@@ -2,6 +2,14 @@ This plugin allows to see health status of HDD, SSD, NVMe, CPU, GPU... temperatu
 
 It is a desktop plugin, for several desktops (KDE, Gnome, Cinnamon, MATE...).
 
+## Privacy first
+
+By default the program sends **absolutely no information** to any server.
+
+Network access (downloading the device database or asking for a second opinion) only happens when the user explicitly chooses it. Any data that is sent is strictly anonymized: serial numbers, WWN and any identifying information are removed before transmission.
+
+See `DESIGN.md` for the full privacy principles.
+
 ## Design decisions
 
 ### Desktop integration
@@ -14,7 +22,7 @@ Multi-desktop approach using **Status Notifier Item** (SNI / AppIndicator / Ayat
 - Other environments that support indicators
 
 ### SMART analysis
-A deterministic algorithm covers the common cases (critical attributes, wear indicators, Critical Warning on NVMe, trends). AI is used only for difficult or poorly documented cases, and only with explicit user permission. Data is not particularly sensitive.
+A deterministic algorithm covers the common cases (critical attributes, wear indicators, Critical Warning on NVMe, trends). AI is used only for difficult or poorly documented cases, and only with explicit user permission.
 
 ### Icon
 Default: traffic-light style with three colors (green / orange / red) for immediate readability.
