@@ -32,9 +32,9 @@ def test_no_match():
     assert kb.find_device("Unknown Drive") is None
 
 
-def test_apply_to():
+def test_get_thresholds():
     kb = KnowledgeBase()
     health = DeviceHealth(device_path="/dev/nvme0n1", model="Samsung SSD 980 PRO")
-    result = kb.apply_to(health)
+    thresholds = kb.get_thresholds(health)
     # May or may not match depending on the bundled file; just check it doesn't crash
-    assert result.device_path == "/dev/nvme0n1"
+    assert thresholds is None or isinstance(thresholds, dict)
