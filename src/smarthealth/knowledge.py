@@ -51,10 +51,9 @@ class KnowledgeBase:
                     best_len = len(entry_model)
         return best
 
-    def apply_to(self, health: DeviceHealth) -> DeviceHealth:
-        """Attach matching thresholds to the health object (non-destructive)."""
+    def get_thresholds(self, health: DeviceHealth) -> Optional[dict]:
+        """Return the thresholds dict for the matching device, or None."""
         entry = self.find_device(health.model)
         if entry:
-            # Store the matched entry so the analyzer can use it
-            health.knowledge = entry  # type: ignore[attr-defined]
-        return health
+            return entry.get("thresholds")
+        return None
