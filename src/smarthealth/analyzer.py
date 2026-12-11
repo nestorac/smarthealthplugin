@@ -1,6 +1,6 @@
 """Deterministic health analysis engine."""
 
-from smarthealth.models import DeviceHealth, HealthStatus
+from smarthealth.models import DeviceHealth, DeviceType, HealthStatus
 
 
 class HealthAnalyzer:
@@ -12,6 +12,12 @@ class HealthAnalyzer:
     TEMP_CRITICAL = 75
     TEMP_WARNING = 65
     CRITICAL_ATA_IDS = {5, 187, 197, 198}  # Reallocated, Reported_Uncorrect, Pending, Offline_Uncorrectable
+
+    # Battery thresholds
+    BATTERY_HEALTH_CRITICAL = 50.0
+    BATTERY_HEALTH_WARNING = 70.0
+    BATTERY_CYCLES_WARNING = 500
+    BATTERY_CYCLES_CRITICAL = 1000
 
     def analyze(self, health: DeviceHealth) -> DeviceHealth:
         """Apply rules and return updated health with status and notes."""
@@ -36,12 +42,49 @@ class HealthAnalyzer:
                 notes.append(f"Temperature elevated: {health.temperature_c}°C")
                 status = HealthStatus.WARNING
 
+        # Battery specific
+        if health.device_type == DeviceType.BATTERY:
+            return self._analyze_battery(health, notes, status)
+
         # NVMe specific
-        if health.device_type == "nvme":
+        if health.device_type == DeviceType.NVME:
             return self._analyze_nvme(health, notes, status)
 
         # ATA / SATA (HDD or SSD)
         return self._analyze_ata(health, notes, status)
+
+    def _analyze_battery(self, health: DeviceHealth, notes: list[str], status: HealthStatus) -> DeviceHealth:
+        """Analyze battery capacity and cycle count."""
+        if health.health_percent is not None:
+            if health.health_percent < self.BATTERY_HEALTH_CRITICAL:
+                notes.append(
+                    f"Battery capacity critically low: {health.health_percent}% of design capacity"
+                )
+                status = HealthStatus.CRITICAL
+            elif health.health_percent < self.BATTERY_HEALTH_WARNING:
+                notes.append(
+                    f"Battery capacity reduced: {health.health_percent}% of design capacity"
+                )
+                if status != HealthStatus.CRITICAL:
+                    status = HealthStatus.WARNING
+
+        if health.cycle_count is not None:
+            if health.cycle_count >= self.BATTERY_CYCLES_CRITICAL:
+                notes.append(f"High cycle count: {health.cycle_count}")
+                status = HealthStatus.CRITICAL
+            elif health.cycle_count >= self.BATTERY_CYCLES_WARNING:
+                notes.append(f"Elevated cycle count: {health.cycle_count}")
+                if status != HealthStatus.CRITICAL:
+                    status = HealthStatus.WARNING
+
+        if health.battery_status:
+            notes.append(f"Status: {health.battery_status}")
+        if health.charge_percent is not None:
+            notes.append(f"Current charge: {health.charge_percent}%")
+
+        health.status = status
+        health.notes = notes
+        return health
 
     def _analyze_nvme(self, health: DeviceHealth, notes: list[str], status: HealthStatus) -> DeviceHealth:
         """Analyze NVMe SMART log."""

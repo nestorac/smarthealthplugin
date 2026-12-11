@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "smarthealthplugin"
 version = "0.1.0"
-description = "Desktop plugin to monitor SMART health of storage devices (HDD, SSD, NVMe) with optional AI assistance"
+description = "Desktop plugin to monitor SMART health of storage devices (HDD, SSD, NVMe) and battery health with optional AI assistance"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "GPL-3.0-or-later"}

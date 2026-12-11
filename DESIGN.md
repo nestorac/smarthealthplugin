@@ -41,9 +41,19 @@ Privacy is the most important design constraint of this project.
 - Optional: `nvme-cli` for extra NVMe details.
 - Privileges: PolicyKit policy so the client can read SMART data without full root.
 
+## Battery health collection
+Battery status is collected locally from the Linux kernel sysfs interface (`/sys/class/power_supply/*/`).
+
+Key metrics:
+- Health percentage: remaining full capacity (`energy_full` or `charge_full`) relative to design capacity (`energy_full_design` or `charge_full_design`).
+- Cycle count when exposed by the driver.
+- Current charge percentage and status (Charging / Discharging / Full).
+
+No external tools or network access are required. Analysis applies deterministic thresholds (capacity below 70% → warning, below 50% → critical; elevated cycle counts similarly).
+
 ## Analysis strategy
-1. Detect device type (HDD / SATA SSD / NVMe) and model.
-2. Overall health status from `smartctl -H`.
+1. Detect device type (HDD / SATA SSD / NVMe / Battery) and model.
+2. Overall health status from `smartctl -H` (storage) or capacity percentage (battery).
 3. Deterministic rules on well-known critical attributes (local defaults).
 4. Consult the device knowledge base (local cache or remote) for model-specific thresholds.
 5. AI layer only for ambiguous/vendor-specific attributes or complex interpretations, requiring explicit user permission.
@@ -56,9 +66,9 @@ The client can:
 - Query the server when it encounters an unknown model or attribute (with user consent).
 
 ## Icon states
-- **Green**: Normal (no critical attributes, low wear, no warnings).
-- **Orange**: Attention (moderate wear, non-zero but stable minor attributes, temperature high but acceptable).
-- **Red**: Critical (failing attributes, high wear, Critical Warning, growing error counts, FAILED overall status).
+- **Green**: Normal (no critical attributes, low wear, no warnings, battery capacity healthy).
+- **Orange**: Attention (moderate wear, non-zero but stable minor attributes, temperature high but acceptable, battery capacity reduced).
+- **Red**: Critical (failing attributes, high wear, Critical Warning, growing error counts, FAILED overall status, battery capacity critically low).
 
 Gradual mode (optional): interpolate color based on a continuous health score (0-100).
 

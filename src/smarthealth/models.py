@@ -16,11 +16,12 @@ class HealthStatus(str, Enum):
 
 
 class DeviceType(str, Enum):
-    """Type of storage device."""
+    """Type of device."""
 
     HDD = "hdd"
     SSD_SATA = "ssd_sata"
     NVME = "nvme"
+    BATTERY = "battery"
     UNKNOWN = "unknown"
 
 
@@ -38,7 +39,7 @@ class SmartAttribute(BaseModel):
 
 
 class DeviceHealth(BaseModel):
-    """Health information for a single storage device."""
+    """Health information for a single device (storage or battery)."""
 
     device_path: str
     model: Optional[str] = None
@@ -56,3 +57,9 @@ class DeviceHealth(BaseModel):
     attributes: list[SmartAttribute] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
     ai_explanation: Optional[str] = None
+
+    # Battery-specific fields
+    health_percent: Optional[float] = None  # remaining capacity vs design capacity
+    cycle_count: Optional[int] = None
+    charge_percent: Optional[int] = None  # current charge level
+    battery_status: Optional[str] = None  # Charging / Discharging / Full / etc.
